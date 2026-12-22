@@ -1,0 +1,66 @@
+TEMPLATE — MODE B: PREVIZ TO FILM
+Fill every [bracket]. Keep the order of the blocks. Inputs: the previz clip, written here as @video_1 ,
+and the viewer's saved elements by their @ tags (character, location, prop). Do not attach the original
+footage the previz was made from. The result is one English prompt for Seedance 2.5.
+-----------------------------------------------------------------------------------------------
+
+SCENE CONTEXT
+[Camera regime in the first sentence: "One continuous take on a handheld camera that follows the previz @video_1 ." Where and when. Who is there, by @ tag, and what each one is doing. What happens from the first frame to the last, in two or three sentences. N shots, N s.]
+
+PREVIZ
+@video_1 is the previz of this exact shot, in plain grey blocks; the film follows it [second for second / stretched evenly from N s to N s]. Exactly four things come from it.
+The camera: its place, height, direction, travel, speed and shake.
+The placement: where every figure and thing is in the frame and which way it faces.
+The movement: where each of them travels and how fast.
+The colour key: [ORANGE] mannequin — [@Character] ; [the WHITE cylinder in its left hand — @Prop , built in the film exactly as that reference, at the size of the cylinder]; [grey mannequins — real people, each different in face, clothes and walk]; [the grey slab that swings — the entrance door; the low grey boxes on the left — the row of booths; the long grey box on the right — the counter]. The grey floor gives the horizon line and its tilt, and the thin lines of its grid give the speed over the ground. Shapes and colours of the previz are stand-ins: only their place, path and timing are used. Nothing of the grey look is kept.
+
+STYLE
+STYLE: Live-action photography; real skin with pores. [No music, no music effects, only SFX.]
+
+LIGHTING
+[One time of day for the whole clip. The source of light and where it sits relative to the frame. What it does to faces and to depth. The same direction, colour and exposure in every shot.]
+
+SPATIAL LAYOUT
+[In the order the camera meets things; the places are those of the previz @video_1 . Each reference is introduced where the thing is first seen:]
+[@Location — the place, 100% as in this reference: what is on the left, on the right, in the depth of the frame.]
+[@Character — Name, 100% as in this reference. Where she is, which way she faces, what is in which hand.]
+[A thing on the character's reference that must not appear: "The bag from her reference is not in the film."]
+First frame: [the first frame of the previz, described as the finished picture: everyone in place and already in action.]
+
+SHOT STRUCTURE
+[N s, N shots, hard cuts at X.X and X.X s — the same cuts as the previz / one continuous take without a cut. Real speed. How many lines are spoken.]
+
+SHOT 1 (0–X s)
+In this shot: [@tags , where each one is, what is in whose hands.]
+CAMERA: as in the previz @video_1 . [Only what differs from the previz, with a number and a time. Leave empty if nothing differs.]
+X.X–X.X s — [one event, in the stretch of time where it is seen: what the path and timing of the previz look like as a real person in a real place.]
+X.X–X.X s — [what the face does: eyes, breath, brows — the previz has no face, so this is written here.]
+X.X–X.X s — [@Character , how the line is said: "exact line".]
+Light: [the light of this shot on the face.]
+
+[SHOT 2 (X–X s) — the same order.]
+
+SOUND
+[Two short phrases: the sounds of the place and of the action; the voice.]
+
+POSITIVE CONSTRAINTS
+[Exactly N people in the film: @… .]
+[Who is on which side and who holds what, in the same words as above.]
+[One clip that follows the previz @video_1 second for second, with the same cuts.]
+[The one thing most likely to drift: the face of @Character is the same in every frame where it can be read — list those time windows.]
+[The line, verbatim, once.]
+
+-----------------------------------------------------------------------------------------------
+NOTES FOR FILLING
+- The PREVIZ block holds only what is taken from the clip. Do not describe the camera again in words in
+  the shots. In the shots write what happens in the frame, and any change from the previz.
+- A change from the previz (an extra action, a different timing) is written in the stretch of the shot
+  where it is needed. Do not add a sentence about which one wins when the previz and the text disagree.
+- Do not add sentences that say something "stays as in the previz".
+- Every stand-in of the previz is named in the colour key: each colour, each prop shape, each big box.
+- A character reference often shows a prop (a bag, a tool). If it must not be in the film, say so by name.
+- Words for emotion: "glassy eyes", "through tears", "eyes welling" produce crying. If no tears are wanted,
+  write "calm", "composed", "quiet", and add: "Her face stays dry in every shot: no tears, no wet eyes."
+- One time of day and one exposure for the whole clip. A change of grade between cuts is the first thing
+  that makes a clip look generated.
+- The previz length counts toward the limit of one generation: 30 s.

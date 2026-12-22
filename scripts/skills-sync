@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Two-way sync between the central skills hub (~/.agents/skills) and all AI agents.
+
+1. Promote: any newly installed (non-symlink) skill found in Antigravity, project
+   .agents/skills, detected future agents, or non-bundled Hermes skills is moved
+   into ~/.agents/skills/<name> and symlinked back in place.
+2. Distribute: every skill in ~/.agents/skills/ is symlinked into every target
+   agent directory (Hermes also reads the hub natively via external_dirs).
+"""
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+CONFIG_PATH = Path.home() / ".agents" / "skills-sources.json"
+HERMES_SKILLS_DIR = Path.home() / ".hermes" / "skills"
+
+
+def load_config() -> dict:
+    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def save_config(cfg: dict) -> None:
+    CONFIG_PATH.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+
+def promote_skill(hub: Path, skill_dir: Path) -> bool:
+    """Move a real skill directory into the hub and leave a symlink behind."""
+    if skill_dir.is_symlink() or not skill_dir.is_dir():
+        return False
+    if not (skill_dir / "SKILL.md").is_file():
+        return False
+    dst = hub / skill_dir.name
+    if dst.exists() or dst.is_symlink():
+        return False
+    shutil.move(str(skill_dir), str(dst))
+    skill_dir.symlink_to(dst.resolve())
+    return True
+
+
+def promote_from_target(hub: Path, target: Path) -> int:
+    if not target.is_dir():
+        return 0
+    promoted = 0
+    for entry in sorted(target.iterdir()):
+        if entry.name.startswith(".") or entry.is_symlink() or not entry.is_dir():
+            continue
+        if promote_skill(hub, entry):
+            promoted += 1
+    return promoted
+
+
+def load_hermes_bundled_names() -> set[str]:
+    manifest = HERMES_SKILLS_DIR / ".bundled_manifest"
+    if not manifest.is_file():
+        return set()
+    names: set[str] = set()
+    for line in manifest.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if line and ":" in line:
+            names.add(line.split(":", 1)[0].strip())
+    return names
+
+
+def promote_from_hermes(hub: Path) -> int:
+    if not HERMES_SKILLS_DIR.is_dir():
+        return 0
+    bundled = load_hermes_bundled_names()
+    promoted = 0
+    # Scan top-level and 1-level nested category folders (e.g. ~/.hermes/skills/<cat>/<skill>)
+    for entry in sorted(HERMES_SKILLS_DIR.iterdir()):
+        if entry.name.startswith(".") or entry.is_symlink() or not entry.is_dir():
+            continue
+        if (entry / "SKILL.md").is_file():
+            if entry.name not in bundled and promote_skill(hub, entry):
+                promoted += 1
+        else:
+            for sub in sorted(entry.iterdir()):
+                if sub.name.startswith(".") or sub.is_symlink() or not sub.is_dir():
+                    continue
+                if sub.name in bundled:
+                    continue
+                if promote_skill(hub, sub):
+                    promoted += 1
+    return promoted
+
+
+def sync_target(hub: Path, target: Path, replace_copies: bool = False) -> tuple[int, int, int]:
+    target.mkdir(parents=True, exist_ok=True)
+    linked = 0
+    replaced = 0
+    removed = 0
+
+    hub_skills = {
+        p.name: p.resolve()
+        for p in sorted(hub.iterdir())
+        if p.is_dir() and (p / "SKILL.md").is_file()
+    }
+
+    hub_resolved = hub.resolve()
+    for entry in list(target.iterdir()):
+        if entry.is_symlink():
+            dest = Path(os.path.realpath(entry))
+            if not entry.exists() and str(dest).startswith(str(hub_resolved)):
+                entry.unlink()
+                removed += 1
+
+    for name, src in hub_skills.items():
+        dst = target / name
+        if dst.is_symlink():
+            if dst.resolve() == src:
+                continue
+            dst.unlink()
+            dst.symlink_to(src)
+            linked += 1
+        elif dst.exists():
+            if replace_copies and dst.is_dir():
+                shutil.rmtree(dst)
+                dst.symlink_to(src)
+                replaced += 1
+        else:
+            dst.symlink_to(src)
+            linked += 1
+
+    return linked, replaced, removed
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Two-way sync for AI agent skills.")
+    parser.add_argument(
+        "--replace-copies",
+        action="store_true",
+        help="Replace matching non-symlink directories in targets with symlinks to the hub.",
+    )
+    parser.add_argument(
+        "--add-target",
+        metavar="DIR",
+        help="Register a new agent skills directory in skills-sources.json and sync it.",
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Only print output when changes are made.",
+    )
+    args = parser.parse_args()
+
+    cfg = load_config()
+    hub = Path(cfg["hub"]).expanduser()
+    if not hub.is_dir():
+        print(f"ERROR: Hub directory does not exist: {hub}", file=sys.stderr)
+        return 1
+
+    targets = [Path(t).expanduser() for t in cfg.get("targets", [])]
+
+    if args.add_target:
+        new_t = str(Path(args.add_target).expanduser().resolve(strict=False))
+        if new_t not in [str(t) for t in targets]:
+            cfg.setdefault("targets", []).append(new_t)
+            save_config(cfg)
+            targets.append(Path(new_t))
+            print(f"Registered new target: {new_t}")
+
+    for candidate in cfg.get("auto_detect_targets", []):
+        p = Path(candidate).expanduser()
+        if p.parent.is_dir() and p not in targets:
+            targets.append(p)
+
+    # Step 1: Two-way promotion into the central hub
+    total_promoted = 0
+    for t in targets:
+        p_count = promote_from_target(hub, t)
+        if p_count:
+            total_promoted += p_count
+            print(f"[promote] {t}: ^{p_count} moved to hub")
+
+    hermes_promoted = promote_from_hermes(hub)
+    if hermes_promoted:
+        total_promoted += hermes_promoted
+        print(f"[promote] {HERMES_SKILLS_DIR}: ^{hermes_promoted} moved to hub")
+
+    # Step 2: Distribute every hub skill to every target
+    for t in targets:
+        linked, replaced, removed = sync_target(hub, t, replace_copies=args.replace_copies)
+        if not args.quiet or (linked or replaced or removed):
+            print(f"[sync] {t}: +{linked} linked, ~{replaced} replaced, -{removed} pruned")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "hub": "~/.agents/skills",
+  "sources": [
+    {
+      "name": "remotion-dev/skills",
+      "repo": "https://github.com/remotion-dev/skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": "*"
+    },
+    {
+      "name": "CloudAI-X/threejs-skills",
+      "repo": "https://github.com/CloudAI-X/threejs-skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": "*"
+    },
+    {
+      "name": "vercel-labs/agent-skills",
+      "repo": "https://github.com/vercel-labs/agent-skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "react-best-practices",
+        "composition-patterns",
+        "web-design-guidelines",
+        "deploy-to-vercel"
+      ]
+    },
+    {
+      "name": "JuliusBrussee/caveman",
+      "repo": "https://github.com/JuliusBrussee/caveman.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "caveman"
+      ]
+    },
+    {
+      "name": "ayghri/i-have-adhd",
+      "repo": "https://github.com/ayghri/i-have-adhd.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "i-have-adhd"
+      ]
+    },
+    {
+      "name": "DietrichGebert/ponytail",
+      "repo": "https://github.com/DietrichGebert/ponytail.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "ponytail",
+        "ponytail-review",
+        "ponytail-audit"
+      ]
+    },
+    {
+      "name": "Leonxlnx/taste-skill",
+      "repo": "https://github.com/Leonxlnx/taste-skill.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "taste-skill"
+      ]
+    },
+    {
+      "name": "pbakaus/impeccable",
+      "repo": "https://github.com/pbakaus/impeccable.git",
+      "branch": "main",
+      "subdir": ".agents/skills",
+      "include": [
+        "impeccable"
+      ]
+    },
+    {
+      "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "branch": "main",
+      "subdir": ".claude/skills",
+      "include": [
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "name": "emilkowalski/skills",
+      "repo": "https://github.com/emilkowalski/skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "emil-design-eng",
+        "animate",
+        "animation-performance",
+        "review-animations",
+        "learn-taste"
+      ]
+    },
+    {
+      "name": "tt-a1i/archify",
+      "repo": "https://github.com/tt-a1i/archify.git",
+      "branch": "main",
+      "subdir": "",
+      "include": [
+        "archify"
+      ]
+    },
+    {
+      "name": "blader/humanizer",
+      "repo": "https://github.com/blader/humanizer.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "humanizer"
+      ]
+    },
+    {
+      "name": "mvanhorn/last30days-skill",
+      "repo": "https://github.com/mvanhorn/last30days-skill.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "last30days"
+      ]
+    },
+    {
+      "name": "mattpocock/skills-engineering",
+      "repo": "https://github.com/mattpocock/skills.git",
+      "branch": "main",
+      "subdir": "skills/engineering",
+      "include": [
+        "improve-codebase-architecture",
+        "domain-modeling",
+        "diagnosing-bugs"
+      ]
+    },
+    {
+      "name": "mattpocock/skills-productivity",
+      "repo": "https://github.com/mattpocock/skills.git",
+      "branch": "main",
+      "subdir": "skills/productivity",
+      "include": [
+        "grill-me",
+        "handoff",
+        "writing-for-agents"
+      ]
+    },
+    {
+      "name": "obra/superpowers",
+      "repo": "https://github.com/obra/superpowers.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "writing-plans",
+        "verification-before-completion",
+        "using-git-worktrees"
+      ]
+    },
+    {
+      "name": "multica-ai/andrej-karpathy-skills",
+      "repo": "https://github.com/multica-ai/andrej-karpathy-skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "karpathy-guidelines"
+      ]
+    },
+    {
+      "name": "vercel-labs/skills",
+      "repo": "https://github.com/vercel-labs/skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "find-skills"
+      ]
+    },
+    {
+      "name": "higgsfield-ai/skills",
+      "repo": "https://github.com/higgsfield-ai/skills.git",
+      "branch": "main",
+      "subdir": "",
+      "include": [
+        "higgsfield-brandkit",
+        "higgsfield-faceless-video",
+        "higgsfield-generate",
+        "higgsfield-marketplace-cards",
+        "higgsfield-product-photoshoot",
+        "higgsfield-soul-id",
+        "higgsfield-websites",
+        "higgsfield-youtube-thumbnail"
+      ]
+    }
+  ],
+  "targets": [
+    "~/.gemini/config/skills"
+  ],
+  "auto_detect_targets": [
+    "~/.codex/skills",
+    "~/.claude/skills",
+    "~/.cursor/skills",
+    "~/.paperclip/skills",
+    "~/.config/opencode/skills",
+    "~/.opencode/skills",
+    "~/.copilot/skills",
+    "~/.windsurf/skills",
+    "~/.qwen/skills",
+    "~/.gemini/skills"
+  ]
+}

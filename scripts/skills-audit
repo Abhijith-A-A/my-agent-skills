@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Audit ~/.agents/skills against native Hermes/Antigravity skills, repo freshness, and overlap."""
+
+import datetime
+import json
+import re
+import subprocess
+from pathlib import Path
+
+HOME = Path.home()
+HUB = HOME / ".agents" / "skills"
+SOURCES_JSON = HOME / ".agents" / "skills-sources.json"
+CACHE_DIR = HOME / ".cache" / "agent-skills-repos"
+HERMES_BUILTIN = HOME / ".hermes" / "skills"
+HERMES_OPTIONAL = HOME / ".hermes" / "hermes-agent" / "optional-skills"
+AGY_BUILTIN = HOME / ".gemini" / "antigravity" / "builtin" / "skills"
+REPORT_PATH = HOME / ".local" / "state" / "agent-skills" / "audit-report.md"
+
+STOPWORDS = {
+    "a", "an", "and", "or", "the", "to", "for", "of", "in", "on", "with", "by",
+    "from", "as", "is", "are", "be", "when", "use", "this", "that", "your", "you",
+    "it", "can", "into", "via", "using", "skill", "skills", "agent", "agents",
+    "code", "file", "files", "build", "make", "work", "works", "task", "tasks",
+    "not", "no", "all", "any", "more", "new", "also", "mode", "only", "about",
+    "user", "ask", "asks", "run", "runs", "get", "how", "what", "will", "should",
+}
+
+
+def parse_frontmatter(skill_md: Path) -> dict[str, str]:
+    try:
+        text = skill_md.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return {}
+    m = re.match(r"^---\s*\n(.*?)\n---", text, re.S)
+    if not m:
+        return {}
+    fm = m.group(1)
+    out = {}
+    name_m = re.search(r"^name:\s*['\"]?([^'\"\n]+)", fm, re.M)
+    if name_m:
+        out["name"] = name_m.group(1).strip()
+    ver_m = re.search(r"^\s*version:\s*['\"]?([^'\"\n]+)", fm, re.M)
+    if ver_m:
+        out["version"] = ver_m.group(1).strip()
+    desc_m = re.search(r"^description:\s*(?:[|>]-?\s*\n((?:\s+.*\n?)+)|['\"]?([^\n'\"]+))", fm, re.M)
+    if desc_m:
+        raw = desc_m.group(1) or desc_m.group(2) or ""
+        out["description"] = " ".join(raw.split())
+    return out
+
+
+def scan_skills(root: Path, max_depth: int = 3) -> dict[str, dict]:
+    found: dict[str, dict] = {}
+    if not root.is_dir():
+        return found
+    for sm in root.rglob("SKILL.md"):
+        rel = sm.relative_to(root)
+        if len(rel.parts) > max_depth + 1:
+            continue
+        meta = parse_frontmatter(sm)
+        folder = sm.parent.name
+        info = {
+            "folder": folder,
+            "name": meta.get("name", folder),
+            "version": meta.get("version", "unversioned"),
+            "description": meta.get("description", ""),
+            "path": str(sm.parent),
+        }
+        found[folder] = info
+    return found
+
+
+def tokenize(text: str) -> set[str]:
+    words = re.findall(r"[a-z][a-z0-9-]{2,}", text.lower())
+    return {w for w in words if w not in STOPWORDS}
+
+
+def safe_name(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9._-]+", "_", name)
+
+
+def git_info(repo_dir: Path) -> tuple[str, int | None, bool]:
+    if not (repo_dir / ".git").is_dir():
+        return ("missing", None, False)
+    res = subprocess.run(
+        ["git", "log", "-1", "--format=%cs"],
+        cwd=repo_dir,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    date_str = res.stdout.strip()
+    if not date_str:
+        return ("unknown", None, False)
+    try:
+        d = datetime.date.fromisoformat(date_str)
+        age = (datetime.date.today() - d).days
+        return (date_str, age, age > 180)
+    except ValueError:
+        return (date_str, None, False)
+
+
+def main() -> int:
+    hub = scan_skills(HUB, max_depth=1)
+    h_built = scan_skills(HERMES_BUILTIN, max_depth=2)
+    h_opt = scan_skills(HERMES_OPTIONAL, max_depth=2)
+    agy = scan_skills(AGY_BUILTIN, max_depth=1)
+
+    hub_by_name = {v["name"]: v for v in hub.values()}
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    lines = [
+        f"# Agent Skills Audit Report",
+        f"",
+        f"Generated: **{now}**",
+        f"Counts: Hub `{len(hub)}` | Hermes built-in `{len(h_built)}` | Hermes optional `{len(h_opt)}` | Antigravity built-in `{len(agy)}`",
+        f"",
+        f"## 1. Native Name Matches (Check Whether Hub Copy Is Newer or Redundant)",
+        f"",
+        f"| Skill | Hub Version | Native Location | Native Version | Note |",
+        f"| :--- | :--- | :--- | :--- | :--- |",
+    ]
+
+    matches = 0
+    for label, catalog in [
+        ("Hermes built-in", h_built),
+        ("Hermes optional", h_opt),
+        ("Antigravity built-in", agy),
+    ]:
+        for info in sorted(catalog.values(), key=lambda x: x["name"]):
+            h_item = hub.get(info["folder"]) or hub_by_name.get(info["name"])
+            if h_item:
+                matches += 1
+                note = (
+                    "Compare versions — keep hub only if newer or needed by other agents"
+                    if label.startswith("Hermes")
+                    else "Native to Antigravity — review hub copy for removal"
+                )
+                lines.append(
+                    f"| `{info['name']}` | `{h_item['version']}` | {label} | `{info['version']}` | {note} |"
+                )
+    if matches == 0:
+        lines.append("| *(none)* | - | - | - | - |")
+
+    lines += [
+        "",
+        "## 2. Tracked Repo Freshness (Flagged If >180 Days Since Last Commit)",
+        "",
+        "| Source | Last Commit | Age (days) | Status |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+
+    stale_count = 0
+    if SOURCES_JSON.is_file():
+        cfg = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
+        for src in cfg.get("sources", []):
+            sname = src["name"]
+            date_str, age, is_stale = git_info(CACHE_DIR / safe_name(sname))
+            status = "STALE (>180d)" if is_stale else ("MISSING" if date_str == "missing" else "OK")
+            if is_stale:
+                stale_count += 1
+            age_disp = str(age) if age is not None else "-"
+            lines.append(f"| `{sname}` | `{date_str}` | {age_disp} | {status} |")
+
+    lines += [
+        "",
+        "## 3. High-Similarity Skill Pairs Inside Hub (Jaccard >= 0.30)",
+        "",
+        "| Skill A | Skill B | Score | Shared Terms |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+
+    items = sorted(hub.values(), key=lambda x: x["name"])
+    toks = {it["name"]: tokenize(it["name"].replace("-", " ") + " " + it["description"]) for it in items}
+    overlaps = []
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            a, b = items[i]["name"], items[j]["name"]
+            ta, tb = toks[a], toks[b]
+            if not ta or not tb:
+                continue
+            inter = ta & tb
+            union = ta | tb
+            score = len(inter) / len(union)
+            if score >= 0.30 and len(inter) >= 4:
+                overlaps.append((score, a, b, sorted(inter)[:6]))
+    overlaps.sort(reverse=True)
+    for score, a, b, shared in overlaps[:20]:
+        lines.append(f"| `{a}` | `{b}` | {score:.2f} | {', '.join(shared)} |")
+    if not overlaps:
+        lines.append("| *(none)* | - | - | - |")
+
+    lines += [
+        "",
+        "## 4. Broken Symlinks Check",
+        "",
+    ]
+    targets = [HOME / ".gemini" / "config" / "skills", HOME / ".gemini" / "skills"]
+    if SOURCES_JSON.is_file():
+        cfg = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
+        for t in cfg.get("targets", []) + cfg.get("auto_detect_targets", []):
+            p = Path(t).expanduser()
+            if p.is_dir() and p not in targets:
+                targets.append(p)
+    broken_total = 0
+    for t in targets:
+        if not t.is_dir():
+            continue
+        broken = [p.name for p in t.iterdir() if p.is_symlink() and not p.exists()]
+        broken_total += len(broken)
+        lines.append(f"- `{t}`: **{len(broken)}** broken" + (f" ({', '.join(broken)})" if broken else ""))
+
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    print(
+        f"[{now}] skills-audit: hub={len(hub)}, native_matches={matches}, "
+        f"stale_repos={stale_count}, overlap_pairs={len(overlaps)}, broken_links={broken_total}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

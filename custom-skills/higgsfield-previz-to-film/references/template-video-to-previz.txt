@@ -1,0 +1,43 @@
+TEMPLATE — MODE A: VIDEO TO PREVIZ
+Fill every [bracket] from the scan of the clip, never from memory. Delete a block you do not need
+(KEY PROP, VEHICLES AND ANIMALS). Keep the order of the blocks. The only input is the viewer's own clip,
+written here as @video_1 . The result is one English prompt for Seedance 2.5.
+-----------------------------------------------------------------------------------------------
+
+Video-to-video full restyle of @video_1 into a clean 3D previz. [16:9 landscape / 9:16 vertical / same as the clip], [N] s. Concept: the exact same clip rebuilt as an untextured 3D animatic — a grey blockout [room / street / yard], featureless mannequin figures[, plain shapes for vehicles] — while every camera move[ and every cut] stays 1:1. This previz will be used as a motion reference for a later generation, so clear motion matters more than a good-looking picture, everywhere.
+
+QUALITY (recap): Motion, staging and edit of the source 100% unchanged — every camera path, shake, turn and cut time 1:1 with @video_1 ; the world is plain untextured grey blockout with colour-coded heroes ([COLOUR = who, COLOUR = who])[ and a plain matte [COLOUR] [prop] with no glow]; background people are grey mannequins, each with its own natural walk — never cloned, in step, sliding or twitching; geometry stays rigid and clean. No textures, no photorealism, no lighting mood, no grade, no re-staged action, no changed camera path, no added or removed cuts. A crisp, readable 3D previz animatic.
+
+DO NOT BREAK THE SOURCE VIDEO — FIRST RULE (overrides everything): Treat @video_1 as a fully locked base for motion, staging and edit. Keep, frame by frame, 1:1: every camera path and behaviour ([name each camera event with a concrete phrase: "the handheld hold on the door", "the slow one-step push-in from 3.0 s"]) — camera position, shot size, angle, movement, speed, shake and timing; every figure's place, path, gesture and rhythm ([name each action beat: "the door pushed open with the right hand", "three steps toward the lens", "the head turn left, then right"]); and the complete edit: [every cut at its exact source time, every shot length / one continuous take without a cut]. No re-staging, no change to the camera path, no added, removed or moved cuts. From the source take ONLY motion, staging and edit structure — no faces, no clothes, no textures, no lighting, no grade. If any new element conflicts with the source motion, the new element is dropped: keeping the source motion always comes first.
+
+EDIT MAP (source, keep exactly): [hard cuts at T1 / T2 / T3 s. N shots in total, no others. / No cuts: one continuous take of N s.][ Fast whip moves at about T s are camera motion, listed apart from the hard cuts; a cut inside a whip stays at its source time.]
+
+RESTYLE — EVERYTHING BECOMES 3D BLOCKOUT: Rebuild the whole world as an untextured previz scene, like the default clay view of a 3D program. [Map every part of the set to a plain shape at its exact place and scale in the source: walls -> light grey slabs; a door -> a grey slab that swings on its hinge side exactly as in the source; furniture -> grey boxes; stairs -> stepped grey blocks; posts and poles -> grey cylinders.] The floor is one flat grey plane with a thin grid of lines, so the horizon and the speed over the ground can be read. No textures, no signs, no windows with views, no decals — only clean matte shapes with visible hard edges.
+
+FIGURES — PLAIN MANNEQUINS (colour-coded for the next pass): All people are smooth featureless artist mannequins — no faces, no hair, no clothes, no fingers — that move with fully human joints and take the source motion exactly. The [N] heroes get flat solid colours: [the person who enters] = [ORANGE] mannequin ([build: adult woman / heavy-set man / child])[; a silhouette that matters becomes one plain shape that stays on in every shot: "a grey disc for the brim of the hat"]. [All background people are neutral mid-grey mannequins in the source's places, numbers and directions, each with its own walk — never in step, never sliding.]
+
+[KEY PROP — PLAIN [WHITE] MODEL: The [bottle / bag / box] is a simple matte [WHITE] [cylinder / box] — no glow, no label; it reads only by its colour against the grey world. It is exactly where the source has it: [which hand, when it is put down, picked up or passed, in plain physical steps].]
+
+[VEHICLES AND ANIMALS — PLAIN SHAPES: Cars are rounded boxes on cylinder wheels moving exactly along the source paths[: the key car = [COLOUR] box, all other traffic = grey boxes]. Animals and birds are low-detail grey shapes on their exact source paths. Weight shows on the plain body: it dips under braking and settles back.]
+
+TIMELINE (anchors, all as in the source): [One line per shot, or per 1–3 s stretch of a single take: "T1–T2 s — what happens", using the mannequin colours as names and the plain-shape words above. Cover the clip from the first frame to the last, with no gaps.]
+
+PREVIZ PHYSICS: Mannequins carry real human weight — heel strikes, weight shifting from foot to foot, a dip of the knees on landing — exactly matching the source.[ The [prop] sits steadily in the hand, never floats, never passes through the body.] Rigid shapes stay rigid: no melting, no bending geometry, no rubbery limbs, no shape turning into another shape.
+
+LOOK — CLEAN PREVIZ RENDER: Flat even studio light with soft uniform shadows; one neutral light direction for the whole clip; soft contact shadows where feet[, wheels] and hands touch a surface, so they sit on the ground. No sun, no atmosphere, no fog, no colour grade, no film grain, no vignette, no lens flares, no depth of field — everything in deep focus. Very little motion blur, so every camera move and body action reads clearly frame by frame. Matte surfaces only. The image is clean, bright and diagnostic — a technical animatic, not a beauty render.
+
+AUDIO: None — a silent clip (or plain room tone). No music, no dialogue, no sound effects, no on-screen text.
+
+-----------------------------------------------------------------------------------------------
+NOTES FOR FILLING
+- Camera events and action beats in the FIRST RULE block are the model's anchor list. Name each one with a
+  concrete phrase. A vague summary loses shots.
+- Timeline: one anchor line per shot is enough; in a single take, one line per 1–3 s.
+- Colours must survive flat light: BLUE, ORANGE, RED, GREEN are safe. Avoid greys, browns and pastels.
+  One colour per hero, never reused. Use WHITE for the main prop.
+- Any plain shape that stands in for a real thing (a disc for a hat, a white cylinder for a bottle) is a
+  stand-in. Write down what each one stands for: Mode B needs that list.
+- Do not draw stand-ins for effects (dust, smoke puffs, debris) and do not paint a realistic ground.
+  The next pass copies them as drawn.
+- Length: one Seedance 2.5 generation is up to 30 s. If the clip is longer, split it at a hard cut and
+  write one previz prompt per part, each with its own EDIT MAP.

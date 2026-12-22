@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Update tracked agent skill repositories into ~/.agents/skills and re-sync all agents."""
+
+import argparse
+import datetime
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+CONFIG_PATH = Path.home() / ".agents" / "skills-sources.json"
+CACHE_DIR = Path.home() / ".cache" / "agent-skills-repos"
+SYNC_BIN = Path.home() / ".local" / "bin" / "skills-sync"
+
+
+def log(msg: str) -> None:
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    print(f"[{ts}] {msg}", flush=True)
+
+
+def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=False)
+
+
+def safe_name(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9._-]+", "_", name)
+
+
+def copy_skill_dir(src: Path, dst: Path) -> None:
+    if not (src / "SKILL.md").is_file() or (src / "SKILL.md").stat().st_size < 20:
+        raise ValueError(f"Invalid or missing SKILL.md in {src}")
+    tmp = dst.parent / f".{dst.name}.tmp"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    shutil.copytree(src, tmp, symlinks=False)
+    if dst.exists() or dst.is_symlink():
+        if dst.is_symlink() or dst.is_file():
+            dst.unlink()
+        else:
+            shutil.rmtree(dst)
+    tmp.rename(dst)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Update tracked AI agent skills.")
+    parser.add_argument("--force", action="store_true", help="Re-copy even if commit SHA unchanged.")
+    args = parser.parse_args()
+
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    hub = Path(cfg["hub"]).expanduser()
+    hub.mkdir(parents=True, exist_ok=True)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    any_updated = False
+    errors = 0
+
+    for source in cfg.get("sources", []):
+        name = source["name"]
+        repo = source["repo"]
+        branch = source.get("branch", "main")
+        subdir = source.get("subdir", "")
+        include = source.get("include", "*")
+        repo_dir = CACHE_DIR / safe_name(name)
+
+        if not (repo_dir / ".git").is_dir():
+            log(f"Cloning {name} ({repo})...")
+            res = run(["git", "clone", "--depth", "1", "--branch", branch, repo, str(repo_dir)])
+            if res.returncode != 0:
+                log(f"ERROR cloning {name}: {res.stderr.strip()}")
+                errors += 1
+                continue
+            old_sha = ""
+            new_sha = run(["git", "rev-parse", "HEAD"], cwd=repo_dir).stdout.strip()
+        else:
+            old_sha = run(["git", "rev-parse", "HEAD"], cwd=repo_dir).stdout.strip()
+            fetch = run(["git", "fetch", "--depth", "1", "origin", branch], cwd=repo_dir)
+            if fetch.returncode != 0:
+                log(f"ERROR fetching {name}: {fetch.stderr.strip()}")
+                errors += 1
+                continue
+            new_sha = run(["git", "rev-parse", "FETCH_HEAD"], cwd=repo_dir).stdout.strip()
+            if old_sha == new_sha and not args.force:
+                log(f"{name}: up to date ({new_sha[:8]})")
+                continue
+            reset = run(["git", "reset", "--hard", "FETCH_HEAD"], cwd=repo_dir)
+            if reset.returncode != 0:
+                log(f"ERROR updating {name}: {reset.stderr.strip()}")
+                errors += 1
+                continue
+
+        base = repo_dir / subdir if subdir else repo_dir
+        if not base.is_dir():
+            log(f"ERROR: subdir '{subdir}' missing in {name}")
+            errors += 1
+            continue
+
+        updated_count = 0
+        if include == "*":
+            candidates = [
+                p for p in sorted(base.iterdir())
+                if p.is_dir() and not p.name.startswith(".") and (p / "SKILL.md").is_file()
+            ]
+        else:
+            candidates = [base / item for item in include]
+
+        for skill_src in candidates:
+            if not skill_src.is_dir():
+                log(f"WARN: expected skill not found: {skill_src}")
+                continue
+            try:
+                copy_skill_dir(skill_src, hub / skill_src.name)
+                updated_count += 1
+            except Exception as exc:
+                log(f"ERROR copying {skill_src.name}: {exc}")
+                errors += 1
+
+        any_updated = True
+        log(f"{name}: updated {updated_count} skills ({old_sha[:8] or 'new'} -> {new_sha[:8]})")
+
+    if SYNC_BIN.is_file():
+        res = run([str(SYNC_BIN)])
+        if res.stdout.strip():
+            for line in res.stdout.strip().splitlines():
+                log(line)
+        if res.returncode != 0:
+            log(f"ERROR running skills-sync: {res.stderr.strip()}")
+            errors += 1
+
+    if not any_updated and errors == 0:
+        log("All skill sources are already up to date.")
+
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
