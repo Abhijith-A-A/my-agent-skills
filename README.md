@@ -1,9 +1,9 @@
 # My Agent Skills (Shared Cross-Agent Hub)
 
-Portable, secret-free setup for **96+ AI agent skills** shared across **Antigravity, Hermes Agent, Claude Code, Codex, Cursor, OpenCode, Copilot CLI, Windsurf, and Qwen Code**.
+Portable, secret-free setup for **97+ AI agent skills** shared across **Antigravity, Hermes Agent, Claude Code, Codex, Cursor, OpenCode, Copilot CLI, Windsurf, and Qwen Code**.
 
 ## What's Inside
-- **`custom-skills/` (25 skills)** — Curated AI filmmaking, video directing, previz, acting, voice, and Colab GPU skills that aren't in standalone public GitHub repos.
+- **`custom-skills/` (26 skills)** — Curated AI filmmaking, video directing, previz, acting, voice, and Colab GPU skills that aren't in standalone public GitHub repos.
 - **`skills-sources.json`** — **18 public upstream GitHub skill repos** (Remotion, Three.js, Vercel, Impeccable, Taste Skill, UI/UX Pro Max, Emil Kowalski, Archify, Humanizer, Last30days, Matt Pocock, Superpowers, Karpathy Guidelines, Caveman, Ponytail, i-have-adhd, `find-skills`, `higgsfield-ai/skills`). Friends pull the **latest live versions** straight from GitHub.
 - **`scripts/`** — `skills-update`, `skills-sync`, `skills-audit`.
 - **`SKILL_POLICY.md`** — Cross-check & native-absorption rules + auto-discovery rule for Higgsfield MCP presets.
