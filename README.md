@@ -32,3 +32,9 @@ cd my-agent-skills
 
 ## No Secrets Included
 This bundle contains **zero** API keys, OAuth tokens, `.env` files, personal memories, or account credentials. Each user signs in to their own accounts separately.
+
+## Optional Global Instruction Files (`configs/`)
+Copy whichever matches your agent (not overwritten automatically by `install.sh`):
+- **`configs/SOUL.md`** → `~/.hermes/SOUL.md` (direct, no-fluff Hermes personality)
+- **`configs/GEMINI.md`** → `~/.gemini/config/GEMINI.md` (Antigravity global skill policy + Higgsfield preset auto-discovery)
+- **`configs/USER.template.md`** → reference template for `~/.hermes/memories/USER.md` (or adapt into `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md`)

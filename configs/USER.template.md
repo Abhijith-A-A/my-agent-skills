@@ -1,0 +1,5 @@
+User wants Colab GPUs stopped immediately after Blender renders complete so compute units are not wasted.
+§
+Skill policy (~/.agents/SKILL_POLICY.md): Install shared skills to ~/.agents/skills/ & register in ~/.agents/skills-sources.json (auto-updated & synced to all agents). Before installing any new skill/repo, cross-check ~/.agents/skills/, Hermes built-in/optional skills, Antigravity built-ins, and ~/.local/state/agent-skills/audit-report.md. Check Linux ARM64 compatibility, native features, and MCP alternatives. If a duplicate exists, compare honestly: reject weaker new skills and explain why the existing one is better; replace/uninstall weaker old ones when the new one wins. Alert user when a native feature absorbs an installed skill.
+§
+For video/film/image/audio/3D/ad/branding/web requests, auto-match local skills AND (when Higgsfield MCP is connected) call get_preset_instructions() to discover live commands/presets without waiting for slash commands. Skip on unrelated coding tasks. State selected skills/presets briefly and confirm cost before paid generation.
