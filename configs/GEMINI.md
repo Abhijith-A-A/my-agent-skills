@@ -16,3 +16,17 @@ When the user asks for **video, film, image, audio, 3D, ads, branding, thumbnail
 1. Automatically match and use relevant local skills in `~/.agents/skills/`.
 2. If **Higgsfield MCP** is connected, call `get_preset_instructions()` (no arguments) once per task to see the **live current catalog** of commands/workflows/presets (including slash-only presets like `/film-bible`, lighting `/*-hf`, and grades `/*-grade-hf`), plus `get_presets(query=...)` when browsing styles/templates fits. Skip this on unrelated coding/sysadmin tasks.
 3. Load only the needed, non-conflicting skills/presets (prefer live Higgsfield MCP workflows when they duplicate a local skill, unless the user needs offline/local scripts). Briefly state which ones you picked, and always confirm model + cost before paid generation.
+
+# Scene-by-Scene Production Rule
+
+For multi-scene film, commercial, previz, and prompt production:
+1. Work strictly **one scene at a time**: build previz/plan → review & iterate until the user approves that scene → only then move to the next scene.
+2. Never batch-render, batch-build, or write prompts for multiple sequential scenes in a single shot unless the user explicitly asks for a batch — sequential scenes depend on the approved style, pacing, and continuity of the scene before them.
+3. Tailor camera movement and transitions to what fits each individual scene instead of forcing one camera style (e.g., orbital speed-ramps) across the entire film.
+
+# Shared Previz Base & Continuity Rule
+
+For multi-clip film previz (including *Go Separate Ways*):
+1. Always build new sequential clips by importing/extending one shared base framework (`garage_base.mjs` / `garage_base.py` in the project directory) rather than duplicating or rebuilding the set/characters per clip — interior geometry and character seating anchors must stay 100% consistent as a single continuous piece.
+2. Never add window lighting or floor light patches in previz renders; keep flat neutral diagnostic shading.
+3. Read `~/.agents/PREVIZ_MEMORY.md` and project `AGENTS.md` before building any clip previz or Seedance prompt (for *Go Separate Ways*: SC sits flush against the Maruti 800 lower right door at `(-0.05, 3.72, rz=90°)` facing `+X` toward the window wall, MC sits against the far brick wall at `(0.48, 5.88, rz=-8°)`, `@knife` stays beside MC at `(0.16, 5.63)`, shutter gap stays empty, always spell `Seedance`, all dialogue in Hindi).
