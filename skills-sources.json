@@ -190,6 +190,16 @@
         "higgsfield-websites",
         "higgsfield-youtube-thumbnail"
       ]
+    },
+    {
+      "name": "ibelick/skills",
+      "repo": "https://github.com/ibelick/skills.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "extract-taste",
+        "refine-taste"
+      ]
     }
   ],
   "targets": [

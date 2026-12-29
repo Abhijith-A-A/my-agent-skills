@@ -1,3 +1,17 @@
+# Universal Cross-Agent System Changes Rule
+
+Whenever the user asks to change how the system or agents work:
+1. Apply the change universally across **all currently installed and future AI agents/harnesses** — never only in the single agent where the request was made (update Antigravity's `~/.gemini/config/GEMINI.md`, Hermes's `~/.hermes/memories/USER.md`, and the shared `~/.agents/AGENTS.md` standard).
+2. Write the rule in a **commonly compatible, agent-agnostic way** (no hardcoded paths, tool-specific internals, or agent-only folders) so the exact same intent works identically on every agent — whether invoked from Antigravity, Hermes, or any future agent.
+
+# Fresh-Slate Isolation Rule (No-Project Chats)
+
+When a chat is opened without a project folder:
+1. Treat it as completely independent and start fresh from scratch, deriving everything strictly from this chat's prompt and attachments.
+2. Do not search, read, reference, or reuse unrelated prior outputs, folders, or files anywhere on disk unless the user explicitly asks to use or continue them.
+3. Place any new generated files or builds inside a brand-new, uniquely named subfolder so work stays isolated.
+4. Do not change the default shared-folder behavior of named project folders and their subfolders.
+
 # Global Skill & Repo Installation Policy
 
 Before installing, enabling, or updating any skill, plugin, or GitHub repo:
@@ -31,3 +45,13 @@ For multi-clip film previz (including *Go Separate Ways*):
 2. Never add window lighting or floor light patches in previz renders; keep flat neutral diagnostic shading.
 3. Read `~/.agents/PREVIZ_MEMORY.md` and project `AGENTS.md` before building any clip previz or Seedance prompt (for *Go Separate Ways*: SC sits flush against the Maruti 800 lower right door at `(-0.05, 3.72, rz=90°)` facing `+X` toward the window wall, MC sits against the far brick wall at `(0.48, 5.88, rz=-8°)`, `@knife` stays beside MC at `(0.16, 5.63)`, shutter gap stays empty, always spell `Seedance`, all dialogue in Hindi).
 4. Never drop script beats to cram into 30 s (push overflow to the next 30 s clip). Auto-upload every verified previz MP4 to Higgsfield My Elements as `@previz-clip-<N>` immediately without asking permission, and replace/remove the old video on any previz iteration so the user only ever tags it. Output ONLY the clickable previz video link and the fenced Seedance prompt in chat — zero extra prose, shot lists, or status bloat.
+
+# Web Search Routing & Tool Disclosure Rule
+
+For web search, scraping, and online research:
+1. Route by task instead of running multiple search services at once (unless the user explicitly asks for deep research or cross-verification):
+   - Simple / factual quick lookup → native web search
+   - Complex / ambiguous / freshness-sensitive quick lookup, deeper semantic search, and deep research → **Exa**
+   - Scraping or parsing a specific URL → **Firecrawl**
+   - Continuous web monitoring / change tracking → **Parallel**
+2. Whenever an external search/scraping tool (such as Exa, Firecrawl, or Parallel) is used, briefly state which tool was used in the reply. Do **not** announce the tool when using native web search.
