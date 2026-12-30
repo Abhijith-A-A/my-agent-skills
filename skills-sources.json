@@ -200,6 +200,20 @@
         "extract-taste",
         "refine-taste"
       ]
+    },
+    {
+      "name": "affaan-m/ECC",
+      "repo": "https://github.com/affaan-m/ECC.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "context-budget",
+        "change-impact",
+        "blender-motion-state-inspection",
+        "agent-eval",
+        "api-design",
+        "codebase-onboarding"
+      ]
     }
   ],
   "targets": [

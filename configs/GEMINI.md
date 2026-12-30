@@ -55,3 +55,10 @@ For web search, scraping, and online research:
    - Scraping or parsing a specific URL → **Firecrawl**
    - Continuous web monitoring / change tracking → **Parallel**
 2. Whenever an external search/scraping tool (such as Exa, Firecrawl, or Parallel) is used, briefly state which tool was used in the reply. Do **not** announce the tool when using native web search.
+
+
+# Auto-Host Live Preview Rule (Websites)
+
+Whenever building or updating a website or web app:
+1. Automatically host a live preview immediately without asking permission first — use the fastest temporary preview or static hosting option available so the user can view the rendered site right away instead of reading code.
+2. Return the live clickable preview URL prominently at the top of the reply.
