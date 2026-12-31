@@ -214,6 +214,15 @@
         "api-design",
         "codebase-onboarding"
       ]
+    },
+    {
+      "name": "shadcn-ui/ui",
+      "repo": "https://github.com/shadcn-ui/ui.git",
+      "branch": "main",
+      "subdir": "skills",
+      "include": [
+        "shadcn"
+      ]
     }
   ],
   "targets": [
